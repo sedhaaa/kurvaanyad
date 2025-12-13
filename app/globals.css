@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
+/* 1. KÉNYSZERÍTETT VILÁGOS TÉMA (Light Mode Only) */
+/* Kivettem a dark mode-ot, hogy ne zavarjon be a rendszered beállítása */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #ffffff; /* Tiszta fehér */
+  --foreground: #0f172a; /* Slate-900 (Sötétkék/Fekete szöveg) */
 }
 
 @theme inline {
@@ -12,15 +14,27 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* 2. BODY BEÁLLÍTÁSOK */
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+  /* Biztonság kedvéért kikapcsoljuk a Next.js demo háttereket */
+  background-image: none !important;
+}
+
+/* Ez tünteti el a Next.js demo "csíkjait" és fényeit */
+body::before,
+body::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* 3. A "FEKETE VONAL GYILKOS" */
+/* Ez a legfontosabb: Minden elem alapértelmezett keretszínét átlátszóra állítjuk. 
+   Így csak ott lesz látható keret, ahol te direkt megadod (pl. border-slate-200). */
+*, ::before, ::after {
+  border-color: transparent; 
+  border-style: solid; /* Tailwind v4 alapértelmezés */
 }

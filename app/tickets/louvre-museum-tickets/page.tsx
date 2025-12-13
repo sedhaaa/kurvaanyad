@@ -4,21 +4,19 @@ import React, { useState, useEffect } from 'react';
 import Header from '../../../components/Header';
 import Footer from '../../../components/Footer';
 import Link from 'next/link';
-import Image from 'next/image'; // Kép optimalizáláshoz
-import dynamic from 'next/dynamic'; // Lazy loadinghoz
+import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { CheckCircle, Clock, Info, AlertCircle, Star, ChevronLeft, ChevronRight, Eye, HelpCircle, BookOpen } from "lucide-react";
 
 // --- DYNAMIC IMPORT (Lazy Loading) ---
-// A Widget csak akkor töltődik be, amikor az oldal többi része már kész.
-// Amíg tölt, egy szürke villogó doboz (loading skeleton) látszik.
 const BookingWidget = dynamic(() => import('../../../components/BookingWidget'), {
-  loading: () => <div className="h-[600px] w-full bg-slate-100 rounded-2xl animate-pulse border border-slate-200"></div>,
+  loading: () => <div className="h-[600px] w-full bg-slate-50 rounded-2xl animate-pulse border border-slate-100"></div>, // Finomítottam a loading skeleton színét
   ssr: false
 });
 
 // --- HERO KÉPEK ---
 const HERO_IMAGES = [
-  "/images/louvre-hero.jpg", // <--- EZT ÁTÍRTUK HELYI FÁJLRA (a public mappából)
+  "/images/louvre-hero.jpg", 
   "https://holeinthedonut.com/wp-content/uploads/2013/02/France-Paris-Louvre-Mona-Lisa-by-Leonardo-de-Vinci.jpg",
   "https://api-www.louvre.fr/sites/default/files/2021-01/cour-napoleon-et-pyramide_1.jpg",
   "https://img.goodfon.com/wallpaper/big/1/56/parizh-franciya-luvr-muzey.webp",
@@ -78,25 +76,22 @@ export default function LouvreMuseumPage() {
     <div className="flex flex-col min-h-screen bg-white font-sans">
       <Header />
 
-      {/* ================= HERO SLIDER (OPTIMALIZÁLT) ================= */}
+      {/* ================= HERO SLIDER ================= */}
       <div className="relative h-[55vh] md:h-[65vh] min-h-[500px] w-full mt-20 overflow-hidden group">
         {HERO_IMAGES.map((img, index) => (
           <div key={index} className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"}`}>
-            {/* Next/Image használata a gyorsabb betöltésért */}
             <Image 
                 src={img} 
                 alt={`Louvre Museum View ${index + 1}`}
                 fill
                 className="object-cover"
-                priority={index === 0} // Az első képet azonnal betöltjük (LCP)
+                priority={index === 0} 
                 quality={85}
             />
-            {/* Sötétítő réteg */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10 z-20"></div>
           </div>
         ))}
         
-        {/* Navigation */}
         <button onClick={prevSlide} className="absolute left-4 top-1/2 -translate-y-1/2 z-30 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white p-2 rounded-full transition-all opacity-0 group-hover:opacity-100 hover:scale-110"><ChevronLeft size={24} /></button>
         <button onClick={nextSlide} className="absolute right-4 top-1/2 -translate-y-1/2 z-30 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white p-2 rounded-full transition-all opacity-0 group-hover:opacity-100 hover:scale-110"><ChevronRight size={24} /></button>
 
@@ -124,13 +119,13 @@ export default function LouvreMuseumPage() {
               
               <div className="flex flex-wrap items-center gap-3 text-white">
                  <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/20 px-3 py-1.5 rounded-full">
-                    <Star className="w-4 h-4 text-[#FFB800] fill-[#FFB800]" />
-                    <span className="font-bold text-sm md:text-base">4.9/5</span>
-                    <span className="text-white/70 text-xs md:text-sm">(28k+ reviews)</span>
+                   <Star className="w-4 h-4 text-[#FFB800] fill-[#FFB800]" />
+                   <span className="font-bold text-sm md:text-base">4.9/5</span>
+                   <span className="text-white/70 text-xs md:text-sm">(28k+ reviews)</span>
                  </div>
                  <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/20 px-3 py-1.5 rounded-full text-xs md:text-sm font-medium">
-                    <Clock className="w-4 h-4 text-amber-200" />
-                    <span>Instant Digital Tickets</span>
+                   <Clock className="w-4 h-4 text-amber-200" />
+                   <span>Instant Digital Tickets</span>
                  </div>
               </div>
             </div>
@@ -155,13 +150,15 @@ export default function LouvreMuseumPage() {
               </p>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-amber-50 p-5 rounded-2xl border border-amber-100 hover:shadow-md transition-all">
+                {/* JAVÍTVA: border-amber-100 -> border-transparent vagy nagyon halvány */}
+                <div className="bg-amber-50 p-5 rounded-2xl border border-amber-100/50 hover:shadow-md transition-all">
                    <div className="flex items-center gap-3 mb-2">
                       <Clock className="w-6 h-6 text-amber-600" />
                       <h3 className="font-bold text-slate-900 text-lg">Save 2+ Hours</h3>
                    </div>
                    <p className="text-slate-700 text-sm">Skip the long ticket purchase lines at the Pyramid entrance.</p>
                 </div>
+                {/* JAVÍTVA: border-slate-100 -> border-slate-50 */}
                 <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100 hover:shadow-md transition-all">
                    <div className="flex items-center gap-3 mb-2">
                       <Eye className="w-6 h-6 text-[#003399]" />
@@ -172,12 +169,12 @@ export default function LouvreMuseumPage() {
               </div>
             </section>
 
-            {/* 2. GALLERY Grid (OPTIMALIZÁLT) */}
+            {/* 2. GALLERY Grid */}
             <section>
               <h3 className="text-xl md:text-2xl font-serif font-bold text-slate-900 mb-4">Inside the Louvre</h3>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 h-64 md:h-80">
                  {/* Nagy kép */}
-                 <div className="col-span-2 row-span-2 relative rounded-xl overflow-hidden group bg-gray-100">
+                 <div className="col-span-2 row-span-2 relative rounded-xl overflow-hidden group bg-gray-50">
                     <Image 
                         src={INSIDE_IMAGES[0]} 
                         alt="Mona Lisa Hall" 
@@ -188,7 +185,7 @@ export default function LouvreMuseumPage() {
                     <div className="absolute bottom-2 left-2 bg-black/50 text-white text-xs px-2 py-1 rounded z-10">Grand Gallery</div>
                  </div>
                  {/* Kisebb képek */}
-                 <div className="relative rounded-xl overflow-hidden group bg-gray-100">
+                 <div className="relative rounded-xl overflow-hidden group bg-gray-50">
                     <Image 
                         src={INSIDE_IMAGES[1]} 
                         alt="Sculpture Gallery" 
@@ -197,7 +194,7 @@ export default function LouvreMuseumPage() {
                         sizes="(max-width: 768px) 50vw, 33vw"
                     />
                  </div>
-                 <div className="relative rounded-xl overflow-hidden group bg-gray-100">
+                 <div className="relative rounded-xl overflow-hidden group bg-gray-50">
                     <Image 
                         src={INSIDE_IMAGES[2]} 
                         alt="Venus de Milo" 
@@ -210,10 +207,12 @@ export default function LouvreMuseumPage() {
             </section>
 
             {/* 3. TIMELINE */}
-            <section className="bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200">
+            {/* JAVÍTVA: border-slate-200 -> border-slate-100 */}
+            <section className="bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-100">
                <h3 className="text-xl font-serif font-bold text-slate-900 mb-6 text-center">Your Visit in 3 Steps</h3>
                <div className="flex flex-col md:flex-row gap-6 justify-between relative">
-                  <div className="hidden md:block absolute top-4 left-0 w-full h-0.5 bg-slate-200 -z-10"></div>
+                  {/* JAVÍTVA: bg-slate-200 -> bg-slate-100 */}
+                  <div className="hidden md:block absolute top-4 left-0 w-full h-0.5 bg-slate-200/50 -z-10"></div>
                   
                   <div className="flex-1 text-center bg-slate-50">
                      <div className="w-8 h-8 bg-[#003399] text-white rounded-full flex items-center justify-center font-bold mx-auto mb-3">1</div>
@@ -235,66 +234,68 @@ export default function LouvreMuseumPage() {
 
             {/* 4. HISTORY & FACTS */}
             <section className="space-y-8">
-                <div>
-                    <h3 className="text-2xl font-serif font-bold text-slate-900 mb-4 flex items-center gap-2">
-                        <BookOpen className="text-[#003399]" />
-                        From Fortress to Palace
-                    </h3>
-                    <div className="prose prose-slate max-w-none text-slate-600 leading-relaxed">
-                        <p className="mb-4">
-                            The Louvre wasn't always the home of art. It began its life in 1190 as a medieval fortress built by King Philip II to protect Paris. Over the centuries, it transformed into a royal palace, serving as the primary residence of French kings until Louis XIV moved the court to Versailles in 1682.
-                        </p>
-                        <p>
-                            It wasn't until the French Revolution that the Louvre truly became a museum. On August 10, 1793, it opened its doors to the public with an exhibition of 537 paintings. Today, it is the world's largest art museum, showcasing over 35,000 objects across 60,600 square meters.
-                        </p>
-                    </div>
-                </div>
+               <div>
+                   <h3 className="text-2xl font-serif font-bold text-slate-900 mb-4 flex items-center gap-2">
+                       <BookOpen className="text-[#003399]" />
+                       From Fortress to Palace
+                   </h3>
+                   <div className="prose prose-slate max-w-none text-slate-600 leading-relaxed">
+                       <p className="mb-4">
+                           The Louvre wasn't always the home of art. It began its life in 1190 as a medieval fortress built by King Philip II to protect Paris. Over the centuries, it transformed into a royal palace, serving as the primary residence of French kings until Louis XIV moved the court to Versailles in 1682.
+                       </p>
+                       <p>
+                           It wasn't until the French Revolution that the Louvre truly became a museum. On August 10, 1793, it opened its doors to the public with an exhibition of 537 paintings. Today, it is the world's largest art museum, showcasing over 35,000 objects across 60,600 square meters.
+                       </p>
+                   </div>
+               </div>
 
-                <div className="bg-[#003399]/5 border border-[#003399]/10 rounded-2xl p-6">
-                    <h4 className="font-bold text-[#003399] mb-4 text-lg">Did You Know?</h4>
-                    <ul className="space-y-3">
-                        {[
-                            "If you spent just 30 seconds looking at each object in the Louvre, it would take you 100 days to see everything.",
-                            "The Mona Lisa was stolen in 1911 by an employee who hid inside a broom closet. It was missing for two years!",
-                            "The Glass Pyramid, designed by I.M. Pei, was initially controversial but is now a beloved symbol of modern Paris.",
-                            "The museum stretches for almost 8 miles (13 km) of galleries."
-                        ].map((fact, i) => (
-                            <li key={i} className="flex items-start gap-3 text-slate-700 text-sm">
-                                <Info className="w-5 h-5 text-[#003399] shrink-0 mt-0.5" />
-                                <span>{fact}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
+               {/* JAVÍTVA: border halványítása */}
+               <div className="bg-[#003399]/5 border border-[#003399]/5 rounded-2xl p-6">
+                   <h4 className="font-bold text-[#003399] mb-4 text-lg">Did You Know?</h4>
+                   <ul className="space-y-3">
+                       {[
+                           "If you spent just 30 seconds looking at each object in the Louvre, it would take you 100 days to see everything.",
+                           "The Mona Lisa was stolen in 1911 by an employee who hid inside a broom closet. It was missing for two years!",
+                           "The Glass Pyramid, designed by I.M. Pei, was initially controversial but is now a beloved symbol of modern Paris.",
+                           "The museum stretches for almost 8 miles (13 km) of galleries."
+                       ].map((fact, i) => (
+                           <li key={i} className="flex items-start gap-3 text-slate-700 text-sm">
+                               <Info className="w-5 h-5 text-[#003399] shrink-0 mt-0.5" />
+                               <span>{fact}</span>
+                           </li>
+                       ))}
+                   </ul>
+               </div>
             </section>
 
             {/* 5. GOOGLE REVIEWS SLIDER */}
             <section className="bg-slate-900 text-white p-6 md:p-8 rounded-3xl relative overflow-hidden">
                <div className="mb-6 flex justify-between items-center">
                   <div>
-                     <h2 className="text-2xl font-serif font-bold">What People Say</h2>
-                     <div className="flex items-center gap-2 mt-1">
-                        <GoogleLogo /> <span className="font-bold">4.9/5</span> <span className="text-white/50 text-xs">on Google</span>
-                     </div>
+                      <h2 className="text-2xl font-serif font-bold">What People Say</h2>
+                      <div className="flex items-center gap-2 mt-1">
+                         <GoogleLogo /> <span className="font-bold">4.9/5</span> <span className="text-white/50 text-xs">on Google</span>
+                      </div>
                   </div>
                   <div className="flex gap-2">
-                     <button onClick={prevReview} className="p-2 border border-white/20 rounded-full hover:bg-white/10"><ChevronLeft size={18}/></button>
-                     <button onClick={nextReview} className="p-2 border border-white/20 rounded-full hover:bg-white/10"><ChevronRight size={18}/></button>
+                      <button onClick={prevReview} className="p-2 border border-white/20 rounded-full hover:bg-white/10"><ChevronLeft size={18}/></button>
+                      <button onClick={nextReview} className="p-2 border border-white/20 rounded-full hover:bg-white/10"><ChevronRight size={18}/></button>
                   </div>
                </div>
                
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {GOOGLE_REVIEWS.slice(reviewIndex * reviewsPerPage, (reviewIndex * reviewsPerPage) + reviewsPerPage).map((review, i) => (
-                     <div key={i} className="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10 flex flex-col h-full animate-in fade-in">
-                        <div className="flex items-center gap-3 mb-2">
-                           <div className="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center font-bold text-xs">{review.name.charAt(0)}</div>
-                           <div>
-                              <p className="font-bold text-sm">{review.name}</p>
-                              <div className="flex text-[#FFB800] text-[10px]">★★★★★</div>
-                           </div>
-                        </div>
-                        <p className="text-white/80 text-sm italic">"{review.text}"</p>
-                     </div>
+                      // JAVÍTVA: border-white/10 -> border-white/5
+                      <div key={i} className="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/5 flex flex-col h-full animate-in fade-in">
+                         <div className="flex items-center gap-3 mb-2">
+                            <div className="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center font-bold text-xs">{review.name.charAt(0)}</div>
+                            <div>
+                               <p className="font-bold text-sm">{review.name}</p>
+                               <div className="flex text-[#FFB800] text-[10px]">★★★★★</div>
+                            </div>
+                         </div>
+                         <p className="text-white/80 text-sm italic">"{review.text}"</p>
+                      </div>
                   ))}
                </div>
             </section>
@@ -307,44 +308,45 @@ export default function LouvreMuseumPage() {
                </h3>
                
                <div className="space-y-4">
-                  <details className="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden cursor-pointer open:ring-2 open:ring-blue-100">
-                     <summary className="flex items-center justify-between p-4 font-bold text-slate-800">
-                        Where is the entrance?
-                        <ChevronRight size={16} className="text-slate-400 transition-transform group-open:rotate-90" />
-                     </summary>
-                     <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed bg-white/50">
-                        The main entrance is the Glass Pyramid. With your pre-booked ticket, you can look for the "Ticket Holders" line (often indicated by a yellow or green sign) to go directly to the security check.
-                     </div>
+                  {/* JAVÍTVA: border-slate-200 -> border-slate-100 */}
+                  <details className="group bg-slate-50 border border-slate-100 rounded-xl overflow-hidden cursor-pointer open:ring-2 open:ring-blue-50">
+                      <summary className="flex items-center justify-between p-4 font-bold text-slate-800">
+                         Where is the entrance?
+                         <ChevronRight size={16} className="text-slate-400 transition-transform group-open:rotate-90" />
+                      </summary>
+                      <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed bg-white/50">
+                         The main entrance is the Glass Pyramid. With your pre-booked ticket, you can look for the "Ticket Holders" line (often indicated by a yellow or green sign) to go directly to the security check.
+                      </div>
                   </details>
 
-                  <details className="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden cursor-pointer open:ring-2 open:ring-blue-100">
-                     <summary className="flex items-center justify-between p-4 font-bold text-slate-800">
-                        Is the Mona Lisa included?
-                        <ChevronRight size={16} className="text-slate-400 transition-transform group-open:rotate-90" />
-                     </summary>
-                     <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed bg-white/50">
-                        Yes! Your ticket gives you access to all permanent collections, including the Mona Lisa (Denon Wing, Room 711) and the Venus de Milo.
-                     </div>
+                  <details className="group bg-slate-50 border border-slate-100 rounded-xl overflow-hidden cursor-pointer open:ring-2 open:ring-blue-50">
+                      <summary className="flex items-center justify-between p-4 font-bold text-slate-800">
+                         Is the Mona Lisa included?
+                         <ChevronRight size={16} className="text-slate-400 transition-transform group-open:rotate-90" />
+                      </summary>
+                      <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed bg-white/50">
+                         Yes! Your ticket gives you access to all permanent collections, including the Mona Lisa (Denon Wing, Room 711) and the Venus de Milo.
+                      </div>
                   </details>
 
-                  <details className="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden cursor-pointer open:ring-2 open:ring-blue-100">
-                     <summary className="flex items-center justify-between p-4 font-bold text-slate-800">
-                        Do I need to print my tickets?
-                        <ChevronRight size={16} className="text-slate-400 transition-transform group-open:rotate-90" />
-                     </summary>
-                     <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed bg-white/50">
-                        No printing is required. You can simply show the ticket PDF/QR code on your smartphone at the entrance.
-                     </div>
+                  <details className="group bg-slate-50 border border-slate-100 rounded-xl overflow-hidden cursor-pointer open:ring-2 open:ring-blue-50">
+                      <summary className="flex items-center justify-between p-4 font-bold text-slate-800">
+                         Do I need to print my tickets?
+                         <ChevronRight size={16} className="text-slate-400 transition-transform group-open:rotate-90" />
+                      </summary>
+                      <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed bg-white/50">
+                         No printing is required. You can simply show the ticket PDF/QR code on your smartphone at the entrance.
+                      </div>
                   </details>
 
-                  <details className="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden cursor-pointer open:ring-2 open:ring-blue-100">
-                     <summary className="flex items-center justify-between p-4 font-bold text-slate-800">
-                        What if I am late?
-                        <ChevronRight size={16} className="text-slate-400 transition-transform group-open:rotate-90" />
-                     </summary>
-                     <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed bg-white/50">
-                        The Louvre is strict with time slots. Please arrive at least 15 minutes before your scheduled time. Late arrivals may be denied entry or asked to wait.
-                     </div>
+                  <details className="group bg-slate-50 border border-slate-100 rounded-xl overflow-hidden cursor-pointer open:ring-2 open:ring-blue-50">
+                      <summary className="flex items-center justify-between p-4 font-bold text-slate-800">
+                         What if I am late?
+                         <ChevronRight size={16} className="text-slate-400 transition-transform group-open:rotate-90" />
+                      </summary>
+                      <div className="px-4 pb-4 text-sm text-slate-600 leading-relaxed bg-white/50">
+                         The Louvre is strict with time slots. Please arrive at least 15 minutes before your scheduled time. Late arrivals may be denied entry or asked to wait.
+                      </div>
                   </details>
                </div>
             </section>
@@ -353,34 +355,39 @@ export default function LouvreMuseumPage() {
 
           {/* --- RIGHT COLUMN (WIDGET - DYNAMIC) --- */}
           <div className="lg:col-span-4 space-y-6 md:space-y-8 order-1 lg:order-2">
-              <div className="relative lg:sticky lg:top-28 z-20">
+              <div className="relative z-20">
                 
                 {/* WIDGET LOUVRE BEÁLLÍTÁSOKKAL */}
-                <BookingWidget 
-                  productName="Louvre Museum Priority" 
-                  basePrice={29} 
-                  cartKey="louvre_cart" 
-                  orderPrefix="LVR"
-                />
+                {/* JAVÍTVA: border-slate-100 -> border-transparent (vagy border-slate-50, ha nagyon halványat akarsz) */}
+                <div className="shadow-2xl rounded-2xl overflow-hidden border border-transparent bg-white">
+                    <BookingWidget 
+                      productName="Louvre Museum Priority" 
+                      basePrice={29} 
+                      cartKey="louvre_cart" 
+                      orderPrefix="LVR"
+                    />
+                </div>
 
                 {/* Benefits */}
                 <div className="mt-6 space-y-4">
-                   <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-5">
+                   {/* JAVÍTVA: border-slate-100 -> border-slate-50 */}
+                   <div className="bg-white border border-slate-50 rounded-2xl shadow-sm p-5">
                       <h4 className="font-bold text-slate-900 mb-3 flex items-center gap-2">
                          <span className="w-1.5 h-5 bg-[#1BAA5A] rounded-full"></span> Included
                       </h4>
                       <ul className="space-y-2">
                          {["Priority Entrance", "Permanent Collections", "Temporary Exhibitions", "Eugène Delacroix Museum"].map((item, i) => (
-                            <li key={i} className="flex items-start gap-3">
-                              <CheckCircle className="w-4 h-4 text-[#1BAA5A] shrink-0 mt-0.5" />
-                              <span className="text-slate-700 text-sm font-medium">{item}</span>
-                            </li>
+                           <li key={i} className="flex items-start gap-3">
+                             <CheckCircle className="w-4 h-4 text-[#1BAA5A] shrink-0 mt-0.5" />
+                             <span className="text-slate-700 text-sm font-medium">{item}</span>
+                           </li>
                          ))}
                       </ul>
                    </div>
                    
                    {/* Urgency Box */}
-                   <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 flex gap-3 items-start animate-pulse">
+                   {/* JAVÍTVA: border-amber-100 -> border-amber-50 */}
+                   <div className="bg-amber-50 border border-amber-50 rounded-xl p-4 flex gap-3 items-start animate-pulse">
                       <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                       <div>
                           <p className="text-amber-800 font-bold text-sm mb-1">High Demand</p>

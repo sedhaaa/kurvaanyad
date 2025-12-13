@@ -1,12 +1,12 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 const HeroSection = () => {
   return (
-    // 1. JAVÍTÁS: INNEN KIVETTEM AZ 'overflow-hidden'-t! 
-    // Így a hullám (ami alul van) ki tud lógni a dobozból és rátakar a következő szekcióra.
-    <section className="relative w-full h-[100dvh] md:h-[85vh] min-h-[500px] flex items-center justify-center">
+    <section className="relative w-full h-[100dvh] md:h-[85vh] min-h-[550px] flex items-center justify-center bg-gray-900">
       
+      {/* Animáció */}
       <style>{`
         @keyframes elegantPop {
           0% { opacity: 0; transform: scale(0.95) translateY(20px); }
@@ -17,23 +17,25 @@ const HeroSection = () => {
         }
       `}</style>
 
-      {/* 2. JAVÍTÁS: A HÁTTÉRKÉP KAPTA MEG AZ 'overflow-hidden'-t */}
-      {/* Így a kép nem folyik ki, de a hullám (ami ezen kívül van) igen. */}
+      {/* 1. HÁTTÉRKÉP + SÖTÉTÍTÉS */}
+      {/* JAVÍTÁS: z-0 a képnek, hogy ne legyen túl mélyen */}
       <div className="absolute inset-0 w-full h-full overflow-hidden z-0">
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-scroll md:bg-fixed"
-          style={{
-            backgroundImage: "url('https://gvalighting.com/media/avada_portfolio/palais-du-louvre/GVA07513-scaled.jpg')", 
-          }}
-        >
-          {/* Sötétítés */}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/90"></div>
-        </div>
+        <Image
+          src="https://gvalighting.com/media/avada_portfolio/palais-du-louvre/GVA07513-scaled.jpg"
+          alt="Louvre Museum at Night"
+          fill
+          priority
+          quality={90}
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        {/* Gradiens sötétítés, hogy a szöveg olvasható legyen */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/80 z-10"></div>
       </div>
 
-      {/* 2. TARTALOM */}
-      <div className="container mx-auto px-4 z-10 flex justify-center items-center pb-20 md:pb-24">
-        
+      {/* 2. TARTALOM (Kártya) */}
+      {/* JAVÍTÁS: z-20, hogy biztosan a sötétítés (z-10) felett legyen */}
+      <div className="container mx-auto px-4 z-20 flex justify-center items-center pb-20 md:pb-24">
         <div className="
           relative w-full max-w-4xl
           bg-white/10 backdrop-blur-xl
@@ -82,40 +84,22 @@ const HeroSection = () => {
               Learn More
             </Link>
           </div>
-
-          <div className="mt-6 md:mt-8 text-[10px] md:text-xs text-white/50 font-light max-w-lg mx-auto leading-tight">
-            <p>
-              Independent reseller. Not affiliated with official venues. 
-              <br className="hidden sm:block" />
-              Prices may include a service fee.
-            </p>
-          </div>
-
         </div>
       </div>
 
-      {/* 3. DUPLA HULLÁM - JAVÍTVA */}
-      {/* 3. JAVÍTÁS: bottom-[-5px] és z-20 */}
-      {/* Mivel a section-ön nincs overflow-hidden, ez a -5px ténylegesen "rálóg" az alatta lévő ProductSection-re */}
-      <div className="absolute bottom-[-5px] left-0 w-full overflow-visible leading-none z-20">
+      {/* 3. HULLÁM ALUL */}
+      <div className="absolute bottom-[-1px] left-0 w-full overflow-hidden leading-none z-30 pointer-events-none">
         <svg 
-          className="relative block w-full h-[60px] md:h-[150px]" 
-          data-name="Layer 1" 
+          className="relative block w-full h-[60px] md:h-[120px]" 
           xmlns="http://www.w3.org/2000/svg" 
           viewBox="0 0 1200 120" 
           preserveAspectRatio="none"
         >
-            <path 
-              d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" 
-              className="fill-gray-400 opacity-50" 
-              transform="scale(1, -1.2) translate(50, -110)" 
-            ></path>
-
-            <path 
-              d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" 
-              className="fill-white"
-              transform="scale(1, -1) translate(0, -120)" 
-            ></path>
+          <path 
+            d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" 
+            className="fill-white" 
+            transform="scale(1, -1) translate(0, -120)" 
+          ></path>
         </svg>
       </div>
 

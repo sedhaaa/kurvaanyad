@@ -83,10 +83,7 @@ export default function Header() {
               <span>TICKETS</span>
             </Link>
 
-            {/* Nyelvválasztó */}
-            <div className="cursor-pointer hover:opacity-80 transition">
-              <Image src="/en_US.png" alt="English" width={20} height={14} className="rounded-sm shadow-sm" />
-            </div>
+            {/* ITT VOLT A ZÁSZLÓ - KIVETTEM */}
 
           </div>
 
