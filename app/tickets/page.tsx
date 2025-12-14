@@ -5,21 +5,28 @@ import Footer from '../../components/Footer';
 
 export default function TicketsPage() {
   return (
-    // Fő konténer: Flexbox, fehér háttérrel (így eltűnik a fekete csík)
+    // Fő konténer: Flexbox, fehér háttérrel
     <div className="flex flex-col min-h-screen bg-white">
       
       <Header />
       
-      {/* MAIN TARTALOM:
-         - flex-grow: Kitölti a rendelkezésre álló helyet, letolja a Footert.
-         - pt-20 (mobil) / pt-28 (desktop): Helyet hagy a fix Headernek.
+      {/* MAIN TARTALOM OPTIMALIZÁLÁS:
+        - flex-grow: Kitölti a helyet.
+        - pt-20 / pt-28: Hely a fix headernek.
+        - pb-10: Alsó térköz, hogy ne érjen össze a Footerrel.
+        - px-4 sm:px-6: EZ A LÉNYEG MOBILON -> 
+             Hagy egy kis margót balra/jobbra, hogy ne tapadjon a szélére a tartalom.
       */}
-      <main className="flex-grow pt-20 md:pt-28 pb-10">
+      <main className="flex-grow pt-20 md:pt-28 pb-10 px-4 sm:px-6">
         
-        {/* Itt újrahasznosítjuk a meglévő termék szekciót */}
-        {/* Mivel ez egy külön oldal, itt nem kell neki ID vagy extra padding, 
-            mert a main container már kezeli a térközöket. */}
-        <ProductSection />
+        {/* Belső konténer (opcionális, de ajánlott):
+           Ha a ProductSection nem tartalmaz saját "container mx-auto"-t,
+           akkor ez biztosítja, hogy szélesebb telefonon/tableten is középen maradjon 
+           és ne legyen túl széles.
+        */}
+        <div className="w-full max-w-7xl mx-auto">
+           <ProductSection />
+        </div>
         
       </main>
 

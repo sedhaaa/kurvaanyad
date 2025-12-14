@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react"; // useRef hozzáadva
 import { format, parseISO, addDays, isSameDay } from "date-fns";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/dist/style.css";
-import { Loader2, ArrowLeft, Clock, Mail, User, Flame, AlertTriangle, Lock, Phone, ChevronDown, CheckCircle2 } from "lucide-react";
+import { Loader2, Clock, Mail, User, Flame, AlertTriangle, Lock, Phone, ChevronDown } from "lucide-react"; // CheckCircle2 törölve
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -26,39 +26,16 @@ interface BookingWidgetProps {
   orderPrefix?: string;
 }
 
-// --- ANIMÁCIÓS KONFIGURÁCIÓ (Vajpuha mozgásért) ---
-const springAnim = {
-    type: "spring",
-    stiffness: 400,
-    damping: 30
-} as const; // <--- Így az egész objektumot "befagyasztod"
+const springAnim = { type: "spring", stiffness: 400, damping: 30 } as const;
 
-// =====================================================================
-// CHECKOUT FORM (MOST MÁR 2 LÉPCSŐS + SMOOTH ANIMÁCIÓ)
-// =====================================================================
-function CheckoutForm({ 
-  totalPrice, 
-  onSuccess, 
-  onBack, 
-  formData, 
-  setFormData 
-}: { 
-  totalPrice: number, 
-  onSuccess: () => Promise<void>, 
-  onBack: () => void,
-  formData: any,
-  setFormData: any
-}) {
+// --- CHECKOUT FORM ---
+function CheckoutForm({ totalPrice, onSuccess, onBack, formData, setFormData }: any) {
   const stripe = useStripe();
   const elements = useElements();
-  
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-  
-  // ÚJ STATE: Látszik-e már a kártyás rész?
   const [showPayment, setShowPayment] = useState(false);
 
-  // Validálás és Tovább a fizetéshez
   const handleContinueToPayment = (e: React.FormEvent) => {
       e.preventDefault();
       if (!formData.name || !formData.email || !formData.phone) {
@@ -66,13 +43,12 @@ function CheckoutForm({
           return;
       }
       setErrorMessage(null);
-      setShowPayment(true); // Ez indítja az animációt
+      setShowPayment(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!stripe || !elements) return;
-
     setIsProcessing(true);
     setErrorMessage(null);
 
@@ -80,11 +56,7 @@ function CheckoutForm({
       elements,
       confirmParams: {
         payment_method_data: {
-            billing_details: {
-                name: formData.name,
-                email: formData.email,
-                phone: formData.phone
-            }
+            billing_details: { name: formData.name, email: formData.email, phone: formData.phone }
         }
       },
       redirect: "if_required", 
@@ -100,118 +72,40 @@ function CheckoutForm({
 
   return (
     <div className="space-y-6">
-       
-       {/* ÖSSZEGZŐ KÁRTYA */}
-       <motion.div 
-         initial={{ opacity: 0, y: 10 }} 
-         animate={{ opacity: 1, y: 0 }} 
-         className="bg-blue-50 border-2 border-blue-100 p-4 rounded-xl flex items-center justify-between"
-       >
-           <div>
-               <p className="text-xs font-bold text-blue-600 uppercase tracking-wide">Total to pay</p>
-               <p className="text-3xl font-black text-[#003399]">€{totalPrice}</p>
-           </div>
-           <div className="bg-white p-2.5 rounded-xl text-[#003399] border border-blue-100 shadow-sm">
-                <Lock size={22}/>
-           </div>
+       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-blue-50 border-2 border-blue-100 p-4 rounded-xl flex items-center justify-between">
+           <div><p className="text-xs font-bold text-blue-600 uppercase tracking-wide">Total to pay</p><p className="text-3xl font-black text-[#003399]">€{totalPrice}</p></div>
+           <div className="bg-white p-2.5 rounded-xl text-[#003399] border border-blue-100 shadow-sm"><Lock size={22}/></div>
        </motion.div>
 
-       {/* SZEMÉLYES ADATOK FORM */}
        <motion.div layout transition={springAnim} className="space-y-4">
-         <div className="relative group">
-            <User className="absolute left-3 top-3.5 text-slate-400 group-focus-within:text-[#003399] transition-colors" size={18} />
-            <input type="text" required disabled={showPayment} className="w-full pl-10 p-3 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 placeholder:text-slate-400 focus:border-[#003399] focus:ring-1 focus:ring-[#003399] outline-none transition disabled:bg-slate-50 disabled:text-slate-500" placeholder="Full Name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} />
-         </div>
-         
-         <div className="relative group">
-            <Mail className="absolute left-3 top-3.5 text-slate-400 group-focus-within:text-[#003399] transition-colors" size={18} />
-            <input type="email" required disabled={showPayment} className="w-full pl-10 p-3 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 placeholder:text-slate-400 focus:border-[#003399] focus:ring-1 focus:ring-[#003399] outline-none transition disabled:bg-slate-50 disabled:text-slate-500" placeholder="Email Address" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} />
-         </div>
-         
-         <div className="relative group">
-            <Phone className="absolute left-3 top-3.5 text-slate-400 group-focus-within:text-[#003399] transition-colors" size={18} />
-            <input type="tel" required disabled={showPayment} className="w-full pl-10 p-3 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 placeholder:text-slate-400 focus:border-[#003399] focus:ring-1 focus:ring-[#003399] outline-none transition disabled:bg-slate-50 disabled:text-slate-500" placeholder="Mobile Number" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} />
-         </div>
+         <div className="relative group"><User className="absolute left-3 top-3.5 text-slate-400 group-focus-within:text-[#003399]" size={18} /><input type="text" required disabled={showPayment} className="w-full pl-10 p-3 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 focus:border-[#003399] outline-none transition disabled:bg-slate-50" placeholder="Full Name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} /></div>
+         <div className="relative group"><Mail className="absolute left-3 top-3.5 text-slate-400 group-focus-within:text-[#003399]" size={18} /><input type="email" required disabled={showPayment} className="w-full pl-10 p-3 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 focus:border-[#003399] outline-none transition disabled:bg-slate-50" placeholder="Email Address" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} /></div>
+         <div className="relative group"><Phone className="absolute left-3 top-3.5 text-slate-400 group-focus-within:text-[#003399]" size={18} /><input type="tel" required disabled={showPayment} className="w-full pl-10 p-3 bg-white border border-slate-300 rounded-xl font-bold text-slate-900 focus:border-[#003399] outline-none transition disabled:bg-slate-50" placeholder="Mobile Number" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} /></div>
        </motion.div>
 
-       {/* GOMB: VAGY "CONTINUE" VAGY HIBAÜZENET */}
        <AnimatePresence mode="wait">
            {!showPayment ? (
-               <motion.div 
-                 key="continue-btn"
-                 initial={{ opacity: 0 }} 
-                 animate={{ opacity: 1 }} 
-                 exit={{ opacity: 0, height: 0 }}
-               >
-                   {errorMessage && (
-                        <div className="p-3 mb-3 bg-red-50 text-red-600 text-sm rounded-lg font-bold border border-red-100 flex items-center gap-2">
-                            <AlertTriangle size={16}/> {errorMessage}
-                        </div>
-                   )}
-                   <button 
-                     onClick={handleContinueToPayment}
-                     className="w-full py-4 rounded-xl font-black text-sm uppercase tracking-[0.15em] bg-slate-900 hover:bg-slate-800 text-white shadow-lg flex justify-center items-center gap-2 transition-all active:scale-[0.98]"
-                   >
-                     Continue to Payment <ChevronDown size={16} />
-                   </button>
+               <motion.div key="continue-btn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }}>
+                   {errorMessage && <div className="p-3 mb-3 bg-red-50 text-red-600 text-sm rounded-lg font-bold border border-red-100 flex items-center gap-2"><AlertTriangle size={16}/> {errorMessage}</div>}
+                   <button onClick={handleContinueToPayment} className="w-full py-4 rounded-xl font-black text-sm uppercase tracking-[0.15em] bg-slate-900 hover:bg-slate-800 text-white shadow-lg flex justify-center items-center gap-2 transition-all">Continue to Payment <ChevronDown size={16} /></button>
                </motion.div>
            ) : (
-               // --- ITT JÖN A FIZETÉS (LEGÖRDÜLŐ ANIMÁCIÓ) ---
-               <motion.form 
-                 key="payment-form"
-                 onSubmit={handleSubmit}
-                 initial={{ opacity: 0, height: 0 }}
-                 animate={{ opacity: 1, height: "auto" }}
-                 transition={springAnim}
-                 className="overflow-hidden"
-               >
+               <motion.form key="payment-form" onSubmit={handleSubmit} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={springAnim} className="overflow-hidden">
                    <div className="pt-2 pb-4">
-                       <div className="flex items-center gap-2 mb-4 text-green-600 font-bold text-sm bg-green-50 p-2 rounded-lg">
-                           <CheckCircle2 size={16} /> Personal details saved
-                           <button type="button" onClick={() => setShowPayment(false)} className="ml-auto text-xs underline text-slate-500 hover:text-slate-800">Edit</button>
-                       </div>
-
-                       {/* STRIPE PAYMENT ELEMENT */}
-<div className="border border-slate-200 p-4 rounded-xl bg-slate-50 mb-6">
-   {/* A 'payment_method_types: ['card']' beállítás miatt itt 
-       automatikusan megjelenik az Apple/Google Pay gomb a kártyamezők felett, 
-       ha a böngésző támogatja. */}
-   <PaymentElement id="payment-element" options={{ layout: "tabs" }} />
-</div>
-                       {errorMessage && (
-                         <div className="p-3 mb-4 bg-red-50 text-red-600 text-sm rounded-lg font-bold border border-red-100 flex items-center gap-2">
-                            <AlertTriangle size={16}/> {errorMessage}
-                         </div>
-                       )}
-
-                       <button 
-                         type="submit" 
-                         disabled={!stripe || isProcessing} 
-                         className="w-full py-4 rounded-xl font-black text-sm uppercase tracking-[0.15em] bg-[#1BAA5A] hover:bg-[#158848] border-b-4 border-[#127a3f] text-white shadow-xl flex justify-center items-center gap-2 transform active:scale-[0.98] transition-all disabled:opacity-70 disabled:cursor-not-allowed"
-                       >
-                        {isProcessing ? <Loader2 className="animate-spin" /> : `Pay €${totalPrice} & Book`}
-                      </button>
-
-                      <p className="text-center text-xs text-slate-400 font-medium flex items-center justify-center gap-1 mt-3">
-                        <Lock className="w-3 h-3" /> Payments processed securely by Stripe
-                      </p>
+                       {/* ITT VOLT A PERSONAL DETAILS SAVED - KIVETTEM */}
+                       <div className="border border-slate-200 p-4 rounded-xl bg-slate-50 mb-6"><PaymentElement id="payment-element" options={{ layout: "tabs" }} /></div>
+                       {errorMessage && <div className="p-3 mb-4 bg-red-50 text-red-600 text-sm rounded-lg font-bold border border-red-100 flex items-center gap-2"><AlertTriangle size={16}/> {errorMessage}</div>}
+                       <button type="submit" disabled={!stripe || isProcessing} className="w-full py-4 rounded-xl font-black text-sm uppercase tracking-[0.15em] bg-[#1BAA5A] hover:bg-[#158848] border-b-4 border-[#127a3f] text-white shadow-xl flex justify-center items-center gap-2 transition-all disabled:opacity-70">{isProcessing ? <Loader2 className="animate-spin" /> : `Pay €${totalPrice} & Book`}</button>
                    </div>
                </motion.form>
            )}
        </AnimatePresence>
-
-       {!showPayment && (
-            <button type="button" onClick={onBack} className="w-full text-center text-slate-400 text-xs font-bold hover:text-slate-600">
-                Go back to tickets
-            </button>
-       )}
+       {!showPayment && <button type="button" onClick={onBack} className="w-full text-center text-slate-400 text-xs font-bold hover:text-slate-600">Go back to tickets</button>}
     </div>
   );
 }
 
-// =====================================================================
-// FŐ WIDGET KOMPONENS
-// =====================================================================
+// ================= FŐ WIDGET KOMPONENS =================
 export default function BookingWidget({ 
   productName = "Ticket", 
   basePrice = 35, 
@@ -220,6 +114,7 @@ export default function BookingWidget({
 }: BookingWidgetProps) {
   
   const router = useRouter();
+  const widgetRef = useRef<HTMLDivElement>(null); // REF A SCROLLHOZ
   const [step, setStep] = useState(1);
   const [date, setDate] = useState<Date | undefined>(undefined);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
@@ -228,6 +123,37 @@ export default function BookingWidget({
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [clientSecret, setClientSecret] = useState<string>(""); 
 
+  const [disabledDates, setDisabledDates] = useState<Date[]>([]);
+  const [isFetchingDates, setIsFetchingDates] = useState(true);
+
+  // 1. LEKÉRJÜK A BLOKKOLT NAPOKAT
+  useEffect(() => {
+    async function fetchBlockedDates() {
+        try {
+            const { data: allSlots } = await supabase.from('time_slots').select('time').eq('is_active', true);
+            const totalSlotsCount = allSlots?.length || 0;
+            if (totalSlotsCount === 0) return;
+
+            const { data: blockedData } = await supabase.from('blocked_slots').select('date, time').eq('product_name', productName);
+            if (!blockedData) return;
+
+            const blockedCounts: Record<string, number> = {};
+            blockedData.forEach(item => { blockedCounts[item.date] = (blockedCounts[item.date] || 0) + 1; });
+
+            const fullBlockedDates: Date[] = [];
+            Object.keys(blockedCounts).forEach(dateStr => {
+                if (blockedCounts[dateStr] >= totalSlotsCount) {
+                    fullBlockedDates.push(parseISO(dateStr));
+                }
+            });
+            setDisabledDates(fullBlockedDates);
+        } catch (error) { console.error(error); } finally { setIsFetchingDates(false); }
+    }
+    fetchBlockedDates();
+  }, [productName]);
+
+
+  // 2. ADOTT NAP IDŐPONTJAINAK LEKÉRÉSE
   useEffect(() => {
     if (!date) return;
     async function fetchAndFilterSlots() {
@@ -252,7 +178,7 @@ export default function BookingWidget({
             if (selectedDateStr === parisDateStr) {
                 const currentHour = parisDate.getHours();
                 const currentMin = parisDate.getMinutes();
-                const cutoffMinutes = (currentHour * 60) + currentMin + 15; 
+                const cutoffMinutes = (currentHour * 60) + currentMin + 30; 
                 slots = slots.filter(timeSlot => {
                     const [slotHourStr, slotMinStr] = timeSlot.split(":");
                     const slotTotalMinutes = (parseInt(slotHourStr) * 60) + parseInt(slotMinStr);
@@ -261,11 +187,7 @@ export default function BookingWidget({
             }
             setAvailableSlots(slots);
         }
-      } catch (error) {
-        console.error("Error fetching slots:", error);
-      } finally {
-        setIsLoadingSlots(false);
-      }
+      } catch (error) { console.error(error); } finally { setIsLoadingSlots(false); }
     }
     fetchAndFilterSlots();
   }, [date, productName]); 
@@ -282,11 +204,7 @@ export default function BookingWidget({
   useEffect(() => {
     const savedData = localStorage.getItem(cartKey);
     if (savedData) {
-        try {
-            const parsed = JSON.parse(savedData);
-            if (parsed.tickets) setTickets(parsed.tickets);
-            if (parsed.formData) setFormData(parsed.formData);
-        } catch (e) { console.error(e); }
+        try { const parsed = JSON.parse(savedData); if (parsed.tickets) setTickets(parsed.tickets); if (parsed.formData) setFormData(parsed.formData); } catch (e) {}
     }
     setIsLoaded(true);
   }, [cartKey]);
@@ -309,69 +227,39 @@ export default function BookingWidget({
       if(!hasAdult) { alert("Adult ticket required."); return; }
       
       setIsInitializingPayment(true);
-
       try {
         const res = await fetch("/api/create-payment-intent", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ amount: totalPrice }),
         });
-
         const data = await res.json();
-        
         if (data.clientSecret) {
             setClientSecret(data.clientSecret);
             setStep(2);
-        } else {
-            alert("Payment initialization failed. Please try again.");
-        }
+            
+            // --- ITT AZ AUTO SCROLL LOGIKA ---
+            // Kicsit várunk, hogy a DOM frissüljön, majd felgörgetünk a widget tetejére
+            setTimeout(() => {
+                widgetRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
 
-      } catch (error) {
-          console.error("Payment init error:", error);
-          alert("Something went wrong initializing payment.");
-      } finally {
-          setIsInitializingPayment(false);
-      }
+        } else { alert("Payment initialization failed."); }
+      } catch (error) { alert("Something went wrong initializing payment."); } finally { setIsInitializingPayment(false); }
   };
 
   const handleSuccess = async () => {
     const numericId = Math.floor(100000 + Math.random() * 900000).toString();
-
     try {
-        const { error } = await supabase
-            .from('orders')
-            .insert([{ 
-                order_id: numericId,
-                product_name: productName,
-                customer_name: formData.name,
-                email: formData.email,
-                phone: formData.phone,
-                date: date ? date.toISOString() : null,
-                time: selectedSlot,
-                tickets: tickets,
-                total_price: totalPrice
+        const { error } = await supabase.from('orders').insert([{ 
+                order_id: numericId, product_name: productName, customer_name: formData.name, email: formData.email, phone: formData.phone,
+                date: date ? date.toISOString() : null, time: selectedSlot, tickets: tickets, total_price: totalPrice
             }]);
-
         if (error) throw error;
-
         localStorage.removeItem(cartKey);
-
-        const params = new URLSearchParams({
-            productName: productName,
-            date: date ? date.toISOString() : "",
-            time: selectedSlot || "",
-            guests: totalTickets.toString(),
-            email: formData.email,
-            total: totalPrice.toString(),
-            orderId: numericId
-        });
-
+        const params = new URLSearchParams({ productName: productName, date: date ? date.toISOString() : "", time: selectedSlot || "", guests: totalTickets.toString(), email: formData.email, total: totalPrice.toString(), orderId: numericId });
         router.push(`/success?${params.toString()}`);
-
-    } catch (error) {
-        console.error("Supabase Save Error:", error);
-        alert("Payment successful, but order save failed. Please contact support.");
-    }
+    } catch (error) { console.error("Supabase Save Error:", error); alert("Order save failed. Contact support."); }
   };
 
   if (!isLoaded) return <div className="bg-white h-96 rounded-2xl animate-pulse border border-slate-200"></div>;
@@ -380,120 +268,68 @@ export default function BookingWidget({
   const showUrgency = isSellingFastDate && availableSlots.length > 0;
 
   return (
-    <div className="bg-white rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.15)] border border-slate-200 overflow-hidden relative lg:sticky lg:top-28 z-30 font-sans mx-auto w-full">
-      
+    // KIVETTEM AZ "lg:sticky lg:top-28" CLASSOKAT, ÉS RÁTETTEM A REF-ET
+    <div ref={widgetRef} className="bg-white rounded-2xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.15)] border border-slate-200 overflow-hidden relative z-30 font-sans mx-auto w-full">
       <div className="bg-[#003399] p-5 text-white relative overflow-hidden">
         <div className="relative z-10">
             <h3 className="font-serif text-xl md:text-2xl tracking-wide font-bold text-white">
                 {step === 1 ? "Select Date & Tickets" : "Secure Checkout"}
             </h3>
-            
-            {step === 1 && (
-                <div className="flex items-center gap-2 mt-1">
-                     <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                     </span>
-                     <span className="text-[10px] uppercase tracking-wider font-bold text-green-300">Live Availability</span>
-                </div>
-            )}
+            {step === 1 && <div className="flex items-center gap-2 mt-1"><span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span></span><span className="text-[10px] uppercase tracking-wider font-bold text-green-300">Live Availability</span></div>}
         </div>
       </div>
 
       <div className="p-4 md:p-6 bg-white">
         <AnimatePresence mode="wait">
-          
           {step === 1 && (
             <motion.div key="step1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
               
-              <div className="flex justify-center border-b-2 border-slate-100 pb-4">
+              <div className="flex justify-center border-b-2 border-slate-100 pb-4 relative">
+                {isFetchingDates && <div className="absolute inset-0 bg-white/80 z-10 flex items-center justify-center"><Loader2 className="animate-spin text-[#003399]"/></div>}
+                
                 <DayPicker
                   mode="single"
                   selected={date}
                   onSelect={(d) => { setDate(d); setSelectedSlot(null); }}
-                  disabled={{ before: new Date() }}
+                  disabled={[ { before: new Date() }, ...disabledDates ]}
                   modifiers={{ sellingFast: tomorrow }}
                   modifiersClassNames={{
                     sellingFast: "after:content-[''] after:absolute after:bottom-1 after:right-1 after:w-1.5 after:h-1.5 after:bg-red-500 after:rounded-full after:animate-pulse font-bold text-slate-900",
                     selected: "bg-[#003399] !text-white hover:bg-[#002a80] !font-bold rounded-full after:hidden", 
                     today: "text-[#003399] font-black",
-                    disabled: "text-slate-300 font-normal"
+                    disabled: "bg-red-50 text-red-300 decoration-red-300 line-through cursor-not-allowed opacity-100 font-bold hover:bg-red-50"
                   }}
                   className="p-0 !font-bold text-slate-900" 
                 />
               </div>
 
-              {showUrgency && (
-                  <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-red-50 border border-red-100 rounded-lg p-3 flex items-center gap-3 animate-pulse">
-                      <div className="bg-red-100 p-1.5 rounded-full"><Flame className="w-4 h-4 text-red-600 fill-red-600" /></div>
-                      <div>
-                          <p className="text-red-700 font-bold text-xs uppercase tracking-wide">Almost Sold Out</p>
-                          <p className="text-red-600/80 text-xs">Only a few tickets left for tomorrow!</p>
-                      </div>
-                  </motion.div>
-              )}
+              {showUrgency && <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-red-50 border border-red-100 rounded-lg p-3 flex items-center gap-3 animate-pulse"><div className="bg-red-100 p-1.5 rounded-full"><Flame className="w-4 h-4 text-red-600 fill-red-600" /></div><div><p className="text-red-700 font-bold text-xs uppercase tracking-wide">Almost Sold Out</p><p className="text-red-600/80 text-xs">Only a few tickets left for tomorrow!</p></div></motion.div>}
 
               {date && (
                 <div className="overflow-hidden animate-in fade-in slide-in-from-top-4 duration-300">
-                  <label className="text-xs font-black text-slate-900 uppercase tracking-widest mb-3 flex items-center gap-2">
-                    <Clock size={16} className="text-[#003399]" strokeWidth={2.5}/> Entry Time
-                  </label>
-                  
-                  {isLoadingSlots ? (
-                    <div className="flex gap-2 justify-center py-4 text-slate-400 text-sm"><Loader2 className="animate-spin" /> Checking availability...</div>
-                  ) : (
+                  <label className="text-xs font-black text-slate-900 uppercase tracking-widest mb-3 flex items-center gap-2"><Clock size={16} className="text-[#003399]" strokeWidth={2.5}/> Entry Time</label>
+                  {isLoadingSlots ? <div className="flex gap-2 justify-center py-4 text-slate-400 text-sm"><Loader2 className="animate-spin" /> Checking availability...</div> : (
                     <div className="grid grid-cols-4 gap-2">
                         {availableSlots.map((time) => (
-                            <button key={time} onClick={() => setSelectedSlot(time)}
-                            className={cn("py-3 text-sm font-extrabold rounded-lg border-2 transition-all duration-200", selectedSlot === time ? "bg-[#003399] text-white border-[#003399] shadow-md transform scale-105" : "bg-white text-slate-700 border-slate-200 hover:border-[#003399] hover:text-[#003399]")}>{time}</button>
+                            <button key={time} onClick={() => setSelectedSlot(time)} className={cn("py-3 text-sm font-extrabold rounded-lg border-2 transition-all duration-200", selectedSlot === time ? "bg-[#003399] text-white border-[#003399] shadow-md transform scale-105" : "bg-white text-slate-700 border-slate-200 hover:border-[#003399] hover:text-[#003399]")}>{time}</button>
                         ))}
-                        {availableSlots.length === 0 && (
-                             <div className="col-span-4 bg-slate-100 border-2 border-slate-200 p-6 rounded-xl text-center">
-                                <p className="text-base font-black text-slate-800 uppercase tracking-wider mb-1">Sold Out</p>
-                                <p className="text-xs text-slate-500 font-medium">No tickets available for this date.</p>
-                             </div>
-                        )}
+                        {availableSlots.length === 0 && <div className="col-span-4 bg-slate-100 border-2 border-slate-200 p-6 rounded-xl text-center"><p className="text-base font-black text-slate-800 uppercase tracking-wider mb-1">Sold Out</p><p className="text-xs text-slate-500 font-medium">No tickets available for this date.</p></div>}
                     </div>
                   )}
                 </div>
               )}
 
               <div className="space-y-3">
-                  <div className="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <div><span className="block font-black text-slate-900 text-sm">Adult</span><span className="text-xs text-slate-600 font-bold">Age 18+ • €{PRICES.adult}</span></div>
-                    <div className="flex items-center gap-3 bg-white px-2 py-1.5 rounded-lg border-2 border-slate-200 shadow-sm">
-                      <button onClick={() => updateTicket('adult', -1)} className="w-8 h-8 flex items-center justify-center text-slate-500 hover:text-slate-900 font-black text-xl rounded-full hover:bg-slate-100">-</button>
-                      <span className="font-black text-lg w-4 text-center text-slate-900">{tickets.adult}</span>
-                      <button onClick={() => updateTicket('adult', 1)} className="w-8 h-8 flex items-center justify-center text-[#003399] hover:text-[#002a80] font-black text-xl rounded-full hover:bg-blue-50">+</button>
-                    </div>
-                  </div>
-                  <div className="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <div><span className="block font-black text-slate-900 text-sm">Children</span><span className="text-xs text-slate-600 font-bold">Age 4-17 • FREE</span></div>
-                    <div className="flex items-center gap-3 bg-white px-2 py-1.5 rounded-lg border-2 border-slate-200 shadow-sm">
-                      <button onClick={() => updateTicket('children', -1)} className="w-8 h-8 flex items-center justify-center text-slate-500 font-black text-xl">-</button>
-                      <span className="font-black text-lg w-4 text-center text-slate-900">{tickets.children}</span>
-                      <button onClick={() => updateTicket('children', 1)} className="w-8 h-8 flex items-center justify-center text-[#003399] font-black text-xl">+</button>
-                    </div>
-                  </div>
-                  <div className="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <div><span className="block font-black text-slate-900 text-sm">Infant</span><span className="text-xs text-[#1BAA5A] font-bold">Age 0-3 • FREE</span></div>
-                    <div className="flex items-center gap-3 bg-white px-2 py-1.5 rounded-lg border-2 border-slate-200 shadow-sm">
-                      <button onClick={() => updateTicket('infant', -1)} className="w-8 h-8 flex items-center justify-center text-slate-500 font-black text-xl">-</button>
-                      <span className="font-black text-lg w-4 text-center text-slate-900">{tickets.infant}</span>
-                      <button onClick={() => updateTicket('infant', 1)} className="w-8 h-8 flex items-center justify-center text-[#003399] font-black text-xl">+</button>
-                    </div>
-                  </div>
+                  <div className="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-200"><div><span className="block font-black text-slate-900 text-sm">Adult</span><span className="text-xs text-slate-600 font-bold">Age 18+ • €{PRICES.adult}</span></div><div className="flex items-center gap-3 bg-white px-2 py-1.5 rounded-lg border-2 border-slate-200 shadow-sm"><button onClick={() => updateTicket('adult', -1)} className="w-8 h-8 flex items-center justify-center text-slate-500 hover:text-slate-900 font-black text-xl rounded-full hover:bg-slate-100">-</button><span className="font-black text-lg w-4 text-center text-slate-900">{tickets.adult}</span><button onClick={() => updateTicket('adult', 1)} className="w-8 h-8 flex items-center justify-center text-[#003399] hover:text-[#002a80] font-black text-xl rounded-full hover:bg-blue-50">+</button></div></div>
+                  <div className="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-200"><div><span className="block font-black text-slate-900 text-sm">Children</span><span className="text-xs text-slate-600 font-bold">Age 4-17 • FREE</span></div><div className="flex items-center gap-3 bg-white px-2 py-1.5 rounded-lg border-2 border-slate-200 shadow-sm"><button onClick={() => updateTicket('children', -1)} className="w-8 h-8 flex items-center justify-center text-slate-500 font-black text-xl">-</button><span className="font-black text-lg w-4 text-center text-slate-900">{tickets.children}</span><button onClick={() => updateTicket('children', 1)} className="w-8 h-8 flex items-center justify-center text-[#003399] font-black text-xl">+</button></div></div>
+                  <div className="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-200"><div><span className="block font-black text-slate-900 text-sm">Infant</span><span className="text-xs text-[#1BAA5A] font-bold">Age 0-3 • FREE</span></div><div className="flex items-center gap-3 bg-white px-2 py-1.5 rounded-lg border-2 border-slate-200 shadow-sm"><button onClick={() => updateTicket('infant', -1)} className="w-8 h-8 flex items-center justify-center text-slate-500 font-black text-xl">-</button><span className="font-black text-lg w-4 text-center text-slate-900">{tickets.infant}</span><button onClick={() => updateTicket('infant', 1)} className="w-8 h-8 flex items-center justify-center text-[#003399] font-black text-xl">+</button></div></div>
               </div>
               
-              {!hasAdult && totalTickets > 0 && (
-                <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-red-600 text-xs font-bold animate-pulse">
-                   <AlertTriangle size={16} /><span>Children/Infants cannot book without an Adult.</span>
-                </div>
-              )}
+              {!hasAdult && totalTickets > 0 && <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-red-600 text-xs font-bold animate-pulse"><AlertTriangle size={16} /><span>Children/Infants cannot book without an Adult.</span></div>}
 
-              <div className="flex justify-between items-end border-t-2 border-dashed border-slate-200 pt-4">
-                 <div><p className="text-xs text-slate-500 uppercase font-bold tracking-widest">Total Payable</p><p className="font-bold text-slate-900 text-lg">{totalTickets} Tickets</p></div>
-                 <span className="font-serif text-5xl font-black text-[#003399] tracking-tight">€{totalPrice}</span>
+              <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-2 mb-4">
+                 <div className="flex flex-col"><span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total</span><span className="text-sm font-semibold text-slate-400">{totalTickets} Ticket{totalTickets !== 1 ? 's' : ''}</span></div>
+                 <div className="flex items-baseline gap-1"><span className="text-2xl font-extrabold text-slate-600">€</span><span className="text-4xl font-black text-[#003399] tracking-tight">{totalPrice}</span></div>
               </div>
 
               <button onClick={handleGoToCheckout} disabled={!date || !selectedSlot || isInitializingPayment || !hasAdult} className={cn("w-full py-4 rounded-xl font-black text-sm uppercase tracking-[0.15em] transition-all shadow-lg flex justify-center items-center gap-2 border-b-4", !date || !selectedSlot || isInitializingPayment || !hasAdult ? "bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed" : "bg-[#1BAA5A] hover:bg-[#158848] border-[#127a3f] text-white transform active:scale-[0.98]")}>
@@ -505,13 +341,7 @@ export default function BookingWidget({
           {step === 2 && clientSecret && (
             <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
                 <Elements stripe={stripePromise} options={{ clientSecret, appearance: { theme: 'stripe' } }}>
-                    <CheckoutForm 
-                        totalPrice={totalPrice}
-                        onSuccess={handleSuccess}
-                        onBack={() => setStep(1)}
-                        formData={formData}
-                        setFormData={setFormData}
-                    />
+                    <CheckoutForm totalPrice={totalPrice} onSuccess={handleSuccess} onBack={() => setStep(1)} formData={formData} setFormData={setFormData} />
                 </Elements>
             </motion.div>
           )}
