@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import GoogleAnalytics from "../components/GoogleAnalytics";
 import CookieBanner from "../components/CookieBanner";
+import { Suspense } from "react"; // <--- 1. FONTOS: Ez hiányzott!
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,11 +31,17 @@ export default function RootLayout({
         // HOZZÁADTAM: min-h-screen bg-white (hogy biztosan fehér legyen az alap)
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-white`}
       >
-        <GoogleAnalytics GA_MEASUREMENT_ID="G-XXXXXXXXXX" />
+        {/* 2. FONTOS: Suspense a GoogleAnalytics köré */}
+        <Suspense fallback={null}>
+          <GoogleAnalytics GA_MEASUREMENT_ID="G-XXXXXXXXXX" />
+        </Suspense>
 
         {children}
 
-        <CookieBanner />
+        {/* 3. FONTOS: Suspense a CookieBanner köré (Valószínűleg ez okozta a hibát) */}
+        <Suspense fallback={null}>
+          <CookieBanner />
+        </Suspense>
       </body>
     </html>
   );
